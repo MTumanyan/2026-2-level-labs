@@ -168,6 +168,7 @@ def safe_divide(a: float, b: float) -> float:
     # student implementation goes here
 
 
+
 # safe_divide(10, 2) → 5.0
 # safe_divide(5, 0) → inf
 
@@ -183,7 +184,14 @@ def get_element(lst: list, index: int) -> int | None:
         - Print args of the exception.
     """
     # student implementation goes here
-
+    try:
+        return lst[index]
+    except IndexError as e:
+        print(f"Caught IndexError: {e.args}")
+        return None
+    except TypeError as e:
+        print(f"Caught TypeError: {e.args}")
+        return None
 
 # get_element([1, 2, 3], 1) → 2
 # get_element([1, 2, 3], 10) → None
@@ -226,7 +234,6 @@ def safe_open_file(filename: str) -> str:
         - ALWAYS close the file in finally.
     """
     # student implementation goes here
-
 
 # Task 5:
 def convert_to_int(item: Any) -> int:
