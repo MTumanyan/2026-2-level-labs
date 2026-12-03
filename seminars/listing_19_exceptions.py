@@ -168,7 +168,6 @@ def safe_divide(a: float, b: float) -> float:
     # student implementation goes here
 
 
-
 # safe_divide(10, 2) → 5.0
 # safe_divide(5, 0) → inf
 
