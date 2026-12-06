@@ -531,8 +531,8 @@ class TextGraph:
             raise TextGraphError("Vertex not in graph")
         idx = self._vertices.index(vertex)
         count = 0
-        for j, weight in enumerate(self._matrix[idx]):
-            if j != idx and weight > 0.0:
+        for weight in self._matrix[idx]:
+            if weight > 0.0:
                 count += 1
         return count
 
@@ -771,6 +771,7 @@ class TextRankSummarizer(NaiveSummarizer):
         for v in vertices:
             self._scores[v] = 1.0
         for _ in range(self._max_iter):
+            prev_scores = self._scores.copy()
             diff_sum = 0.0
             for vertex in vertices:
                 incidental: list[Sentence] = []
@@ -779,8 +780,8 @@ class TextRankSummarizer(NaiveSummarizer):
                         score = self._graph.get_similarity_score(vertex, v)
                         if score > 0.0:
                             incidental.append(v)
-                old_score = self._scores[vertex]
-                self._update_vertex_score(vertex, incidental, self._scores)
-                diff_sum += abs(self._scores[vertex] - old_score)
+                self._update_vertex_score(vertex, incidental, prev_scores)
+                diff_sum += abs(self._scores[vertex] - prev_scores[vertex])
             if diff_sum <= self._convergence_threshold:
                 break
+
