@@ -135,7 +135,9 @@ class Sentence:
             encoded_sentence (EncodedSentence): Encoded sequence of integers.
         """
 
-        if not isinstance(encoded_sentence, (tuple, list)) or not all(isinstance(x, int) for x in encoded_sentence):
+        if not isinstance(encoded_sentence, (tuple, list)) or not all(
+            isinstance(x, int) for x in encoded_sentence
+        ):
             raise IncorrectArgumentError("Incorrect input value")
         self._encoded = tuple(encoded_sentence)
 
@@ -147,7 +149,9 @@ class Sentence:
             preprocessed_sentence (PreprocessedSentence): Preprocessed sequence of tokens.
         """
 
-        if not isinstance(preprocessed_sentence, (tuple, list)) or not all(isinstance(x, str) for x in preprocessed_sentence):
+        if not isinstance(preprocessed_sentence, (tuple, list)) or not all(
+            isinstance(x, str) for x in preprocessed_sentence
+        ):
             raise IncorrectArgumentError("Incorrect input value")
         self._preprocessed = tuple(preprocessed_sentence)
 
@@ -170,9 +174,13 @@ class SentencePreprocessor:
             punctuation (Sequence[str]): Punctuation symbols to remove during text cleaning.
         """
 
-        if not isinstance(stop_words, (tuple, list)) or not all(isinstance(x, str) for x in stop_words):
+        if not isinstance(stop_words, (tuple, list)) or not all(
+            isinstance(x, str) for x in stop_words
+        ):
             raise IncorrectArgumentError("Incorrect input value")
-        if not isinstance(punctuation, (tuple, list)) or not all(isinstance(x, str) for x in punctuation):
+        if not isinstance(punctuation, (tuple, list)) or not all(
+            isinstance(x, str) for x in punctuation
+        ):
             raise IncorrectArgumentError("Incorrect input value")
         self._stop_words = tuple(stop_words)
         self._punctuation = tuple(punctuation)
@@ -213,7 +221,9 @@ class SentencePreprocessor:
             sentences (Sequence[Sentence]): Sequence of sentences to preprocess.
         """
 
-        if not isinstance(sentences, (tuple, list)) or not all(isinstance(s, Sentence) for s in sentences):
+        if not isinstance(sentences, (tuple, list)) or not all(
+            isinstance(s, Sentence) for s in sentences
+        ):
             raise IncorrectArgumentError("Incorrect input value")
         for sentence in sentences:
             raw_text = sentence.get_text()
@@ -231,7 +241,9 @@ class SentencePreprocessor:
             tuple[str, ...]: Sequence of tokens without stop words.
         """
 
-        if not isinstance(tokens, (tuple, list)) or not all(isinstance(x, str) for x in tokens):
+        if not isinstance(tokens, (tuple, list)) or not all(
+            isinstance(x, str) for x in tokens
+        ):
             raise IncorrectArgumentError("Incorrect input value")
         return tuple(token for token in tokens if token not in self._stop_words)
 
@@ -348,7 +360,9 @@ class SentenceEncoder:
             tokens (Sequence[str]): Sequence of string tokens.
         """
 
-        if not isinstance(tokens, (tuple, list)) or not all(isinstance(x, str) for x in tokens):
+        if not isinstance(tokens, (tuple, list)) or not all(
+            isinstance(x, str) for x in tokens
+        ):
             raise IncorrectArgumentError("Incorrect input value")
 
         for token in tokens:
@@ -365,7 +379,9 @@ class SentenceEncoder:
             sentences (Sequence[Sentence]): Sequence of sentences to encode.
         """
 
-        if not isinstance(sentences, (tuple, list)) or not all(isinstance(s, Sentence) for s in sentences):
+        if not isinstance(sentences, (tuple, list)) or not all(
+            isinstance(s, Sentence) for s in sentences
+        ):
             raise IncorrectArgumentError("Incorrect input value")
         for sentence in sentences:
             tokens = sentence.get_preprocessed()
@@ -478,7 +494,9 @@ class TextGraph:
             sentences (Sequence[Sentence]): Sequence of sentences to add.
         """
 
-        if not isinstance(sentences, (tuple, list)) or not all(isinstance(s, Sentence) for s in sentences):
+        if not isinstance(sentences, (tuple, list)) or not all(
+            isinstance(s, Sentence) for s in sentences
+        ):
             raise IncorrectArgumentError("Incorrect input value")
         for sentence in sentences:
             self._add_vertex(sentence)
@@ -560,8 +578,8 @@ class TextGraph:
             scores.append((total_score, vertex))
         scores.sort(key=lambda x: x[0], reverse=True)
         result = []
-        for i in range(min(n, len(scores))):
-            result.append(scores[i][1])
+        for _, sentence in scores[:n]:
+            result.append(sentence)
         return tuple(result)
 
 class NaiveSummarizer:

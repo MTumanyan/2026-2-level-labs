@@ -35,14 +35,11 @@ def main() -> None:
     encoder.encode_sentences(sentences)
     graph = TextGraph()
     graph.build(sentences)
-    naive_summarizer = NaiveSummarizer(graph)
-    text_rank_summarizer = TextRankSummarizer(graph)
-    text_rank_summarizer.train()
-    summarizers = (naive_summarizer, text_rank_summarizer)
-    n_sentences = min(5, len(graph))
+    summarizers = (NaiveSummarizer(graph), TextRankSummarizer(graph))
+    summarizers[1].train()
     result_parts = []
     for summarizer in summarizers:
-        summary = summarizer.summarize(n_sentences)
+        summary = summarizer.summarize(min(5, len(graph)))
         result_parts.append(f"=== {summarizer.__class__.__name__} ===\n{summary}")
     result = "\n\n".join(result_parts)
     print(result)
@@ -51,8 +48,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-
-
-
