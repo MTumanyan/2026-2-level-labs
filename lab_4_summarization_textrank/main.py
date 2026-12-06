@@ -196,7 +196,7 @@ class SentencePreprocessor:
         """
 
         return (
-            f"SentencePreprocessor(stop_words={len(self._stop_words)},"
+            f"SentencePreprocessor(stop_words={len(self._stop_words)}, "
             f"punctuation={len(self._punctuation)})"
         )
 
@@ -773,9 +773,13 @@ class TextRankSummarizer(NaiveSummarizer):
             prev_scores = self._scores.copy()
             diff_sum = 0.0
             for vertex in vertices:
-                incidental = [...]
+                incidental: list[Sentence] = []
+                for v in vertices:
+                    if v != vertex:
+                        score = self._graph.get_similarity_score(vertex, v)
+                        if score > 0.0:
+                            incidental.append(v)
                 self._update_vertex_score(vertex, incidental, prev_scores)
                 diff_sum += abs(self._scores[vertex] - prev_scores[vertex])
             if diff_sum <= self._convergence_threshold:
                 break
-

@@ -6,10 +6,10 @@ TextRank summarizer starter
 
 
 from lab_4_summarization_textrank.main import (
-    SentencePreprocessor,
-    SentenceEncoder,
-    TextGraph,
     NaiveSummarizer,
+    SentenceEncoder,
+    SentencePreprocessor,
+    TextGraph,
     TextRankSummarizer,
 )
 
