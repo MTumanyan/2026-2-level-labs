@@ -746,7 +746,7 @@ class TextRankSummarizer(NaiveSummarizer):
         if not isinstance(vertex, Sentence):
             raise IncorrectArgumentError("Incorrect input value")
         if not isinstance(incidental_vertices, (tuple, list)) or not all(
-        isinstance(v, Sentence) for v in incidental_vertices
+            isinstance(v, Sentence) for v in incidental_vertices
         ):
             raise IncorrectArgumentError("Incorrect input value")
         if not isinstance(current_scores, dict) or not current_scores:
@@ -755,7 +755,8 @@ class TextRankSummarizer(NaiveSummarizer):
         for inc_v in incidental_vertices:
             weight = current_scores[inc_v]
             inout = self._graph.calculate_inout_score(inc_v)
-            total_sum += weight / inout
+            if inout > 0:
+                total_sum += weight / inout
         new_score = (1 - self._damping_factor) + self._damping_factor * total_sum
         self._scores[vertex] = new_score
 
