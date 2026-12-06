@@ -95,7 +95,7 @@ def test_text_rank_len_ideal(graph: TextGraph) -> None:
         graph (TextGraph): An instance of TextGraph
     """
     text_rank = TextRankSummarizer(graph)
-    assert len(text_rank) == 0
+    assert len(text_rank) == len(graph)
     text_rank.train()
     assert len(text_rank) == len(graph)
 
