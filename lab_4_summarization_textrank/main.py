@@ -780,6 +780,10 @@ class TextRankSummarizer(NaiveSummarizer):
                         score = self._graph.get_similarity_score(vertex, v)
                         if score > 0.0:
                             incidental.append(v)
+                incidental.sort(
+                    key=lambda v: self._graph.get_similarity_score(vertex, v),
+                    reverse=True
+                )
                 self._update_vertex_score(vertex, incidental, prev_scores)
                 diff_sum += abs(self._scores[vertex] - prev_scores[vertex])
             if diff_sum <= self._convergence_threshold:
