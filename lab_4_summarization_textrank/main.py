@@ -46,6 +46,8 @@ class Sentence:
             position (int): Position of the sentence in the text.
         """
 
+        if not isinstance(text, str) or not isinstance(position, int):
+            raise IncorrectArgumentError("Incorrect input value")
         self._text = text
         self._position = position
         self._preprocessed: PreprocessedSentence = ()
@@ -575,6 +577,8 @@ class TextGraph:
             tuple[Sentence, ...]: Top n sentences with the highest similarity score sum.
         """
 
+        if not isinstance(n, int) or n <= 0:
+            raise IncorrectArgumentError("Incorrect input value")
         if not self._vertices:
             raise TextGraphError("Graph is empty")
         scores = []
@@ -699,13 +703,11 @@ class TextRankSummarizer(NaiveSummarizer):
         """
 
         return (
-            f"TextRankSummarizer(\n"
-            f"   graph={self._graph},\n"
-            f"   damping_factor={self._damping_factor},\n"
-            f"   convergence_threshold={self._convergence_threshold},\n"
-            f"   max_iter={self._max_iter}\n"
-            f")"
-        )
+        f"TextRankSummarizer(graph={self._graph}, "
+        f"damping_factor={self._damping_factor}, "
+        f"convergence_threshold={self._convergence_threshold}, "
+        f"max_iter={self._max_iter})"
+    )
 
     def _get_top_n_sentences(self, n: int) -> tuple[Sentence, ...]:
         """
@@ -743,7 +745,9 @@ class TextRankSummarizer(NaiveSummarizer):
 
         if not isinstance(vertex, Sentence):
             raise IncorrectArgumentError("Incorrect input value")
-        if not isinstance(incidental_vertices, (tuple, list)):
+        if not isinstance(incidental_vertices, (tuple, list)) or not all(
+        isinstance(v, Sentence) for v in incidental_vertices
+        ):
             raise IncorrectArgumentError("Incorrect input value")
         if not isinstance(current_scores, dict) or not current_scores:
             raise IncorrectArgumentError("Incorrect input value")
@@ -769,13 +773,9 @@ class TextRankSummarizer(NaiveSummarizer):
             prev_scores = self._scores.copy()
             diff_sum = 0.0
             for vertex in vertices:
-                incidental = []
-                for v in vertices:
-                    if v != vertex:
-                        score = self._graph.get_similarity_score(vertex, v)
-                        if score > 0.0:
-                            incidental.append(v)
+                incidental = [...]
                 self._update_vertex_score(vertex, incidental, prev_scores)
                 diff_sum += abs(self._scores[vertex] - prev_scores[vertex])
             if diff_sum <= self._convergence_threshold:
                 break
+
