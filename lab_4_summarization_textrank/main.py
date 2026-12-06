@@ -410,9 +410,9 @@ def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
     set_b = set(other_sequence)
     if not set_a or not set_b:
         return 0.0
-    intersection: float = float(len(set_a & set_b))
-    union: float = float(len(set_a | set_b))
-    if union == 0.0:
+    intersection = len(set_a & set_b)
+    union = len(set_a | set_b)
+    if union == 0:
         return 0.0
     return intersection / union
 
@@ -424,6 +424,9 @@ class TextGraph:
         _vertices (list[Sentence]): List of sentence vertices in the graph.
         _matrix (list[list[float]]): Similarity matrix representing edges between vertices.
     """
+
+    _vertices: list[Sentence]
+    _matrix: list[list[float]]
 
     def __init__(self) -> None:
         """
