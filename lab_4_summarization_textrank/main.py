@@ -64,7 +64,7 @@ class Sentence:
         """
 
         if not isinstance(other, Sentence):
-            return False
+            raise IncorrectArgumentError("Incorrect input value")
         return self._text == other._text and self._position == other._position
 
     def __hash__(self) -> int:
@@ -252,25 +252,29 @@ class SentencePreprocessor:
         if not text:
             return ()
         sentences = []
-        start_idx = 0
-        i = 0
-        length = len(text)
-        while i < length:
-            if text[i] in '.!?':
-                j = i + 1
-                while j < length and text[j] == ' ':
-                    j += 1
-                if j < length and text[j].isupper():
-                    sentence_str = text[start_idx:i+1].strip()
+        current_sentence = ""
+        waiting_for_uppercase = False
+        for char in text:
+            if waiting_for_uppercase:
+                if char.isupper():
+                    sentence_str = current_sentence.strip()
                     if sentence_str:
                         sentences.append(Sentence(sentence_str, len(sentences)))
-                    start_idx = j
-                    i = j - 1
-            i += 1
-        if start_idx < length:
-            sentence_str = text[start_idx:].strip()
-            if sentence_str:
-                sentences.append(Sentence(sentence_str, len(sentences)))
+                    current_sentence = char
+                    waiting_for_uppercase = False
+                elif not char.isspace():
+                    waiting_for_uppercase = False
+                    current_sentence += char
+                else:
+                    current_sentence += char
+            elif char in '.?!':
+                current_sentence += char
+                waiting_for_uppercase = True
+            else:
+                current_sentence += char
+        sentence_str = current_sentence.strip()
+        if sentence_str:
+            sentences.append(Sentence(sentence_str, len(sentences)))
         return tuple(sentences)
 
     def get_sentences(self, text: str) -> tuple[Sentence, ...]:
@@ -406,8 +410,8 @@ class TextGraph:
         Initializes an empty similarity graph.
         """
 
-        self._vertices: list[Sentence] = []
-        self._matrix: list[list[float]] = []
+        self._vertices = []
+        self._matrix = []
 
     def __len__(self) -> int:
         """
@@ -576,6 +580,10 @@ class NaiveSummarizer:
             graph (TextGraph): Built graph of encoded sentences.
         """
 
+        if not isinstance(graph, TextGraph):
+            raise IncorrectArgumentError("Incorrect input value")
+        self._graph = graph
+
     def __str__(self) -> str:
         """
         Returns a string representation of the summarizer.
@@ -583,6 +591,8 @@ class NaiveSummarizer:
         Returns:
             str: String representation of the summarizer.
         """
+
+        return f"NaiveSummarizer(graph={self._graph})"
 
     def _get_top_n_sentences(self, n: int) -> tuple[Sentence, ...]:
         """
@@ -595,6 +605,10 @@ class NaiveSummarizer:
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
 
+        if not isinstance(n, int) or n <= 0:
+            raise IncorrectArgumentError("Incorrect input value")
+        return self._graph.get_top_n_sentences(n)
+
     def summarize(self, n_sentences: int) -> str:
         """
         Returns a summary from the current sentence scores.
@@ -605,6 +619,17 @@ class NaiveSummarizer:
         Returns:
             str: Selected sentences in source order.
         """
+
+        if not isinstance(n_sentences, int) or n_sentences <= 0:
+            raise IncorrectArgumentError("Incorrect input value")
+
+        top_sentences = self._get_top_n_sentences(n_sentences)
+        sorted_sentences = sorted(top_sentences, key=lambda s: s.get_position())
+
+        texts = []
+        for s in sorted_sentences:
+            texts.append(s.get_text())
+        return "\n".join(texts)
 
 
 class TextRankSummarizer(NaiveSummarizer):
@@ -626,6 +651,12 @@ class TextRankSummarizer(NaiveSummarizer):
             graph (TextGraph): Built graph of encoded sentences.
         """
 
+        super().__init__(graph)
+        self._damping_factor = 0.85
+        self._convergence_threshold = 0.0001
+        self._max_iter = 50
+        self._scores = {}
+
     def __len__(self) -> int:
         """
         Returns the number of vertices in the graph.
@@ -634,6 +665,8 @@ class TextRankSummarizer(NaiveSummarizer):
             int: Number of vertices in the graph.
         """
 
+        return len(self._graph)
+
     def __str__(self) -> str:
         """
         Returns a string representation of the TextRank summarizer.
@@ -641,6 +674,15 @@ class TextRankSummarizer(NaiveSummarizer):
         Returns:
             str: String representation of the TextRank summarizer.
         """
+
+        return (
+            f"TextRankSummarizer(\n"
+            f"   graph={self._graph},\n"
+            f"   damping_factor={self._damping_factor},\n"
+            f"   convergence_threshold={self._convergence_threshold},\n"
+            f"   max_iter={self._max_iter}\n"
+            f")"
+        )
 
     def _get_top_n_sentences(self, n: int) -> tuple[Sentence, ...]:
         """
@@ -652,6 +694,14 @@ class TextRankSummarizer(NaiveSummarizer):
         Returns:
             tuple[Sentence, ...]: Top n sentences with the highest significance scores.
         """
+
+        if not isinstance(n, int) or n <= 0:
+            raise IncorrectArgumentError("Incorrect input value")
+        if not self._scores:
+            raise TextGraphError("TextRank is not trained yet. Call train() first.")
+
+        sorted_scores = sorted(self._scores.items(), key=lambda item: item[1], reverse=True)
+        return tuple(item[0] for item in sorted_scores[:n])
 
     def _update_vertex_score(
         self,
@@ -668,7 +718,41 @@ class TextRankSummarizer(NaiveSummarizer):
             current_scores (dict[Sentence, float]): Current scores of all vertices.
         """
 
+        if not isinstance(vertex, Sentence):
+            raise IncorrectArgumentError("Incorrect input value")
+        if not isinstance(incidental_vertices, (tuple, list)):
+            raise IncorrectArgumentError("Incorrect input value")
+        if not isinstance(current_scores, dict) or not current_scores:
+            raise IncorrectArgumentError("Incorrect input value")
+        total_sum = 0.0
+        for inc_v in incidental_vertices:
+            weight = current_scores[inc_v]
+            inout = self._graph.calculate_inout_score(inc_v)
+            total_sum += weight / inout
+        new_score = (1 - self._damping_factor) + self._damping_factor * total_sum
+        self._scores[vertex] = new_score
+
     def train(self) -> None:
         """
         Iteratively calculates significance scores for all vertices until convergence.
         """
+
+        vertices = self._graph.get_vertices()
+        if not vertices:
+            raise TextGraphError("Graph is empty")
+        for v in vertices:
+            self._scores[v] = 1.0
+        for _ in range(self._max_iter):
+            prev_scores = self._scores.copy()
+            diff_sum = 0.0
+            for vertex in vertices:
+                incidental = []
+                for v in vertices:
+                    if v != vertex:
+                        score = self._graph.get_similarity_score(vertex, v)
+                        if score > 0.0:
+                            incidental.append(v)
+                self._update_vertex_score(vertex, incidental, prev_scores)
+                diff_sum += abs(self._scores[vertex] - prev_scores[vertex])
+            if diff_sum <= self._convergence_threshold:
+                break
