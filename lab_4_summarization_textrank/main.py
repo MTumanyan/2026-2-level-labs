@@ -12,7 +12,7 @@ Summarize text using TextRank algorithm
 """
 
 # pylint:disable=too-few-public-methods, unused-argument, super-init-not-called
-from typing import Sequence
+from typing import Sequence, cast
 
 PreprocessedSentence = tuple[str, ...]
 EncodedSentence = tuple[int, ...]
@@ -410,12 +410,11 @@ def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
     set_b = set(other_sequence)
     if not set_a or not set_b:
         return 0.0
-    intersection: int = len(set_a & set_b)
-    union: int = len(set_a | set_b)
+    intersection = len(set_a & set_b)
+    union = len(set_a | set_b)
     if union == 0:
         return 0.0
     return float(intersection / union)
-
 
 class TextGraph:
     """
