@@ -755,8 +755,11 @@ class TextRankSummarizer(NaiveSummarizer):
         for inc_v in incidental_vertices:
             weight = current_scores[inc_v]
             inout = self._graph.calculate_inout_score(inc_v)
-            if inout > 0:
-                total_sum += weight / inout
+            if inout > 1:
+                inout -= 1
+            elif inout == 0:
+                inout = 1
+            total_sum += weight / inout
         new_score = (1 - self._damping_factor) + self._damping_factor * total_sum
         self._scores[vertex] = new_score
 
