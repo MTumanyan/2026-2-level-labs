@@ -193,7 +193,10 @@ class SentencePreprocessor:
             str: String representation of the preprocessor.
         """
 
-        return f"SentencePreprocessor(stop_words={len(self._stop_words)}, punctuation={len(self._punctuation)})"
+        return (
+            f"SentencePreprocessor(stop_words={len(self._stop_words)},"
+            f"punctuation={len(self._punctuation)})"
+        )
 
     def _clean_and_tokenize(self, text: str) -> tuple[str, ...]:
         """
@@ -500,10 +503,8 @@ class TextGraph:
             raise IncorrectArgumentError("Incorrect input value")
         for sentence in sentences:
             self._add_vertex(sentence)
-        for i in range(len(self._vertices)):
-            for j in range(i + 1, len(self._vertices)):
-                v1 = self._vertices[i]
-                v2 = self._vertices[j]
+        for i, v1 in enumerate(self._vertices):
+            for v2 in self._vertices[i + 1:]:
                 if v1 != v2:
                     self._add_edge(v1, v2)
 
