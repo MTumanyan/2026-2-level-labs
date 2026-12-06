@@ -531,8 +531,8 @@ class TextGraph:
             raise TextGraphError("Vertex not in graph")
         idx = self._vertices.index(vertex)
         count = 0
-        for weight in self._matrix[idx]:
-            if weight > 0.0:
+        for j, weight in enumerate(self._matrix[idx]):
+            if j != idx and weight > 0.0:
                 count += 1
         return count
 
