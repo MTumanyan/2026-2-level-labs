@@ -48,8 +48,8 @@ class Sentence:
 
         self._text = text
         self._position = position
-        self._preprocessed = ()
-        self._encoded = ()
+        self._preprocessed: PreprocessedSentence = ()
+        self._encoded: EncodedSentence = ()
 
     def __eq__(self, other: object) -> bool:
         """
@@ -412,7 +412,7 @@ def calculate_similarity(sequence: Sequence, other_sequence: Sequence) -> float:
         return 0.0
     intersection = len(set_a.intersection(set_b))
     union = len(set_a.union(set_b))
-    return intersection / union if union else 0.0
+    return float(intersection) / float(union) if union else 0.0
 
 
 class TextGraph:
