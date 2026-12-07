@@ -50,8 +50,8 @@ class Sentence:
             raise IncorrectArgumentError("Incorrect input value")
         self._text = text
         self._position = position
-        self._preprocessed: PreprocessedSentence = ()
-        self._encoded: EncodedSentence = ()
+        self._preprocessed = tuple('')
+        self._encoded = tuple(0 for _ in ())
 
     def __eq__(self, other: object) -> bool:
         """
