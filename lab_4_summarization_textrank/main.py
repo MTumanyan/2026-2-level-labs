@@ -766,7 +766,7 @@ class TextRankSummarizer(NaiveSummarizer):
         Iteratively calculates significance scores for all vertices until convergence.
         """
 
-        vertices = self._graph.get_vertices()
+        vertices = sorted(self._graph.get_vertices(), key=lambda s: s.get_position())
         if not vertices:
             raise TextGraphError("Graph is empty")
         for v in vertices:
