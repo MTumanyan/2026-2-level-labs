@@ -585,11 +585,12 @@ class TextGraph:
         for i, vertex in enumerate(self._vertices):
             total_score = sum(self._matrix[i])
             scores.append((total_score, vertex))
-        scores.sort(key=lambda x: x[0], reverse=True)
+        scores.sort(key=lambda x: (x[0], -x[1].get_position()), reverse=True)
         result = []
         for _, sentence in scores[:n]:
             result.append(sentence)
         return tuple(result)
+
 
 class NaiveSummarizer:
     """
