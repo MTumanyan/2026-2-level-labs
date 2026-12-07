@@ -530,7 +530,10 @@ class TextGraph:
         if vertex not in self._vertices:
             raise TextGraphError("Vertex must be present in the graph.")
         vertex_index = self._vertices.index(vertex)
-        return sum(1 for score in self._matrix[vertex_index] if score > 0.0)
+        return sum(
+            1 for j, score in enumerate(self._matrix[vertex_index])
+            if j != vertex_index and score > 0.0
+        )
 
     def get_vertices(self) -> tuple[Sentence, ...]:
         """
