@@ -724,8 +724,11 @@ class TextRankSummarizer(NaiveSummarizer):
             raise IncorrectArgumentError("Incorrect input value")
         if not self._scores:
             raise TextGraphError("TextRank is not trained yet. Call train() first.")
-
-        sorted_scores = sorted(self._scores.items(), key=lambda item: item[1], reverse=True)
+        sorted_scores = sorted(
+            self._scores.items(),
+            key=lambda item: (item[1], -item[0].get_position()),
+            reverse=True
+        )
         return tuple(item[0] for item in sorted_scores[:n])
 
     def _update_vertex_score(
@@ -751,11 +754,13 @@ class TextRankSummarizer(NaiveSummarizer):
             raise IncorrectArgumentError("Incorrect input value")
         if not isinstance(current_scores, dict) or not current_scores:
             raise IncorrectArgumentError("Incorrect input value")
+
         total_sum = 0.0
         for inc_v in incidental_vertices:
             weight = current_scores[inc_v]
             inout = self._graph.calculate_inout_score(inc_v)
-            total_sum += weight / inout
+            if inout > 0:
+                total_sum += weight / inout
         new_score = (1 - self._damping_factor) + self._damping_factor * total_sum
         self._scores[vertex] = new_score
 
